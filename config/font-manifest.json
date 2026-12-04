@@ -4,16 +4,16 @@
   "python": "3.14.7",
   "inventory_inputs": {
     "config/catalogue.json": "b897007fff4c7a21e5437cb8024d22e69a62e41d9de8627ea15327d990298fe0",
-    "config/decisions.json": "99da147b78a63fb255ffec8ba16d4e06126e2c202872bce48afae5ea877d01a9",
+    "config/decisions.json": "e02b7dfa89893b258066dcb074ad28319bb22076314eaf6d870ffe75e634cd3b",
     "config/devices.json": "57f1fb4b277bc9892cec978b58aa4a4ccdcaa55cd7207e65eb0e89ce62cafc22",
-    "requirements/workspace-snapshot.json": "6bc8a7f9466ca9aae125e0bc2a5a427761064abb70bf6d68bff3c0bb6d280065",
-    "source/Snapshot.mc": "dc4b796515a345ee23a42f1682325aa36f559446348ca225225411bb7af667b4",
+    "requirements/workspace-snapshot.json": "812108debbbe53f551b86b03cbe7524970a2e898a684b569b5df4793f99a5f00",
+    "source/Snapshot.mc": "0e63a63dea3440c6511a359d5ac90b6b8f04957b70eb2dc400f93a3a246a0387",
     "source/FieldRenderer.mc": "39f4fc3c83c20b97e935b597a8cacf06104ef01b2918b6a0d0780be40625ca54",
     "source/MaskedText.mc": "42c2bf4ea09732f6f500503b00ad372989ea3472e656736c3d83946e0e4527e2",
-    "source/Policy.mc": "ac108943550289229b45ddce5f73bd42b36bf96e6b613bade14ff1a70ab03316",
-    "source/Formatting.mc": "42fb820835c2c82a13f8dc5cb44a2178977e428b235cd4f17cb66f6d45dd52fd",
+    "source/Policy.mc": "e7059d980e88d52116298c306f849a8ff7afccc3b357bb7c01b828703373ac02",
+    "source/Formatting.mc": "67c373179685c1025ee4d5b211f8b82014f80723828eaf73259642356a618fa5",
     "source/FieldPresentation.mc": "b60532192c787f1a762f483629c9d1fca2af02b24cc0328cc35aedc8792c8eb6",
-    "tools/font_glyphs.py": "664d2dafb44caeb87c9523858ac6113f8cb19b761c54c94c907d296b93ed5898",
+    "tools/font_glyphs.py": "2942bb516afbb612f416ddf43d2bd9cd2f78b2bea9839638099c50a616626936",
     "tools/generate_fonts.py": "8c8efe3e301ac8268eaddb91470bfe257273f6c8dc3c20d31b2b3fd09fb85800",
     "tools/requirements.txt": "e2fe85b176ffadb6e1b3c300a6a40b327305d7d53b5cd3861b250ed1c05c3075",
     "tools/header_text.py": "6dfe474dc0ab3b1a76ec2f8e1b16adc32ecc60d19597812ec679a5fb70fc4932",
@@ -170,11 +170,10 @@
         "%.0f",
         "%.1f",
         "%.2f",
-        "%02d",
-        "%d"
+        "%02d"
       ],
       "numeric_alphabet": "0123456789-.:",
-      "trace": "Formatting.mc: bounded decimal/integer outputs and colon-separated hours/minutes; Snapshot.mc uses lowercase clock-header indicators and .SS secondary below one hour in the label role"
+      "trace": "Formatting.mc: bounded decimal/integer outputs and colon-separated hours/minutes; Snapshot.mc uses lowercase clock-header indicators and .SS secondary from one minute in the label role"
     },
     "expected_codepoints": {
       "numeric": [

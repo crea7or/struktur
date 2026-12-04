@@ -3,13 +3,17 @@
     "id": "DEC-DURATION",
     "requirements": [
       "DVS-13",
-      "SPEC-161"
+      "SPEC-161",
+      "NFR-1",
+      "DVS-30",
+      "DVS-31",
+      "FUNC-4"
     ],
-    "status": "approved",
+    "status": "draft",
     "owner": "user / product reviewer",
-    "decision": "Use the DVS-13 primary duration and .SS secondary below one hour; from one hour omit secondary seconds. Keep all primary hour digits.",
+    "decision": "Show primary-only seconds through 59 seconds, unpadded primary minutes with small .SS from one minute, then unpadded hours with two-digit minutes and retained small .SS from one hour.",
     "rationale": "Current contract is defined by the linked service requirements; previous implementation evidence does not qualify these revisions.",
-    "approval_status": "Linked specification requirements approved by the owner on 2026-11-05. Historical approvals and execution evidence retain their original scope; hardware qualification remains separate.",
+    "approval_status": "The three-tier format and revised fit guarantees are Draft. Historical approvals and execution evidence retain their original scope.",
     "affected_tasks": [
       "DVS-13",
       "DVS-30",
@@ -18,28 +22,36 @@
     ],
     "fixture_expectations": {
       "0_ms": [
-        "00",
+        "0",
+        ""
+      ],
+      "59999_ms": [
+        "59",
+        ""
+      ],
+      "60000_ms": [
+        "1",
         ".00"
       ],
       "65000_ms": [
-        "01",
+        "1",
         ".05"
       ],
       "35999000_ms": [
         "9:59",
-        ""
+        ".59"
       ],
       "36000000_ms": [
         "10:00",
-        ""
+        ".00"
       ],
       "86400000_ms": [
         "24:00",
-        ""
+        ".00"
       ],
       "360000000_ms": [
         "100:00",
-        ""
+        ".00"
       ],
       "3599999_ms": [
         "59",
@@ -47,22 +59,30 @@
       ],
       "3600000_ms": [
         "1:00",
-        ""
+        ".00"
       ],
       "3661000_ms": [
         "1:01",
-        ""
+        ".01"
       ]
     },
     "implementation": "Implemented in production and deterministic fixtures; source-matched validation is recorded separately in artifacts. Requirement review states are preserved.",
     "requirement_revisions": {
-      "DVS-13": 73,
-      "SPEC-161": 26
+      "DVS-13": 75,
+      "SPEC-161": 26,
+      "NFR-1": 10,
+      "DVS-30": 70,
+      "DVS-31": 70,
+      "FUNC-4": 51
     },
     "reviewed_on": "2026-10-17",
     "requirement_states": {
-      "DVS-13": "approved",
-      "SPEC-161": "approved"
+      "DVS-13": "draft",
+      "SPEC-161": "approved",
+      "NFR-1": "draft",
+      "DVS-30": "draft",
+      "DVS-31": "draft",
+      "FUNC-4": "draft"
     },
     "historical_product_approval": {
       "status": "approved",
@@ -72,7 +92,7 @@
         "SPEC-161": 17
       }
     },
-    "current_product_decision": {
+    "previous_product_decision": {
       "accepted_on": "2026-11-05",
       "decision": "Show seconds only below one hour for timer, elapsed time and lap time."
     },
@@ -133,9 +153,11 @@
   {
     "id": "DEC-GRADE",
     "requirements": [
-      "DVS-29"
+      "DVS-29",
+      "FR-16452",
+      "FR-16453"
     ],
-    "status": "approved",
+    "status": "draft",
     "owner": "product reviewer",
     "implementation": "Implemented in production and deterministic fixtures; source-matched validation is recorded separately in artifacts. Requirement review states are preserved.",
     "decision": {
@@ -148,22 +170,26 @@
       "stationary_reset_s": 3,
       "maximum_sample_gap_ms": 2000,
       "display_decimal_places": 1,
-      "temporal_average_samples": 5,
+      "temporal_average_samples": 3,
       "temporal_average_initial_value": 0,
-      "temporal_average_divisor": 5,
+      "temporal_average_divisor": 3,
       "sample_basis": "distinct_distance",
       "same_distance": "replace_latest_altitude_without_advancing_windows",
       "replacement_preserves_admission_time": true
     },
     "rationale": "Current contract is defined by the linked service requirements; previous implementation evidence does not qualify these revisions.",
-    "approval_status": "Linked specification requirements approved by the owner on 2026-11-05. Historical approvals and execution evidence retain their original scope; hardware qualification remains separate.",
+    "approval_status": "The three-estimate smoothing revision is Draft. Historical approvals and execution evidence retain their original scope; hardware qualification remains separate.",
     "fixture_expectations": "tests/AcquisitionTests.mc and config/acquisition-contracts.json",
     "requirement_revisions": {
-      "DVS-29": 187
+      "DVS-29": 187,
+      "FR-16452": 9,
+      "FR-16453": 9
     },
     "reviewed_on": "2026-10-17",
     "requirement_states": {
-      "DVS-29": "approved"
+      "DVS-29": "approved",
+      "FR-16452": "draft",
+      "FR-16453": "draft"
     },
     "historical_product_approval": {
       "status": "approved",

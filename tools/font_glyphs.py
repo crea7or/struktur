@@ -41,7 +41,7 @@ def glyph_contract(root=ROOT):
     if set(formats)!={'float','integer','duration','clock'}:
         raise ValueError('Supported formatting modes changed; review glyph output rules.')
     patterns=sorted({text for text in literals(formatting) if text.startswith('%')})
-    if set(patterns)!={'%.2f','%.1f','%.0f','%02d','%d'}:
+    if set(patterns)!={'%.2f','%.1f','%.0f','%02d'}:
         raise ValueError('Numeric formatting patterns changed; review glyph output alphabet.')
     markers=[]
     for name in ['UNAVAILABLE','OVERFLOW']:
@@ -77,11 +77,9 @@ def glyph_contract(root=ROOT):
     directions=re.search(r'const DIRECTIONS=\[([^\n;]+)\];',formatting)
     if not directions:raise ValueError('Heading cardinal text changed; review label-role coverage.')
     labels+=literals(directions.group(1))
-    if 'Formatting.durationParts(value,PresentationPolicy.PAD_LEADING_MINUTES)' not in snapshot:
+    if 'Formatting.durationParts(value)' not in snapshot:
         raise ValueError('Duration secondary output changed; review font roles.')
-    if 'return [text.substring(0,primaryLength),text.substring(primaryLength,text.length())]' not in formatting:
-        raise ValueError('Duration secondary extraction changed; review its output alphabet.')
-    if '+ "." + remainder.format("%02d")' not in formatting:
+    if 'return [primary,"." + (seconds % 60).toNumber().format("%02d")]' not in formatting:
         raise ValueError('Duration seconds separator changed; review its output alphabet.')
     # Every .SS value from 00 to 59 can occur. Derive its exact secondary alphabet.
     duration_seconds=[f'.{second:02d}' for second in range(60)]
@@ -91,7 +89,7 @@ def glyph_contract(root=ROOT):
                 labels=labels,units=units,clock_header=clock_units,duration_secondary_glyphs=duration_glyphs,markers=markers,
                 formatting_rules=dict(modes=formats,patterns=patterns,
                     numeric_alphabet='0123456789-.:',
-                    trace='Formatting.mc: bounded decimal/integer outputs and colon-separated hours/minutes; Snapshot.mc uses lowercase clock-header indicators and .SS secondary below one hour in the label role'),
+                    trace='Formatting.mc: bounded decimal/integer outputs and colon-separated hours/minutes; Snapshot.mc uses lowercase clock-header indicators and .SS secondary from one minute in the label role'),
                 expected_codepoints=dict(numeric=[ord(c) for c in numeric],label=[ord(c) for c in label_glyphs]),
                 marker_decision_status='specified by APP-35; review state tracked separately',
                 scope='Union of supported current UI text per font role; not the full source-font charset.')

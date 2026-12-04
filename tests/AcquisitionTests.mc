@@ -10,12 +10,12 @@ function gradeRegression(logger) {
     var g=new GradeEstimator();
     Test.assertEqual(0.0,g.push(100,0,0,true,100));
     Test.assertEqual(0.0,g.push(101,10,1000,true,100));
-    Test.assertEqual(2.0d,g.push(102,20,2000,true,100)); // First 10% estimate plus four zero slots.
-    Test.assertEqual(2.0d,g.push(999,20,2000,true,100)); // Duplicate must not advance the average.
-    Test.assertEqual(4.0d,g.push(103,30,3000,true,100));
-    Test.assertEqual(6.0d,g.push(104,40,4000,true,100));
-    Test.assertEqual(8.8d,g.push(107,50,5000,true,100));
-    Test.assertEqual(14.0d,g.estimate()); // Unaveraged regression; canonical mean is (0+10+10+10+14)/5.
+    Test.assertEqual(3.33d,g.push(102,20,2000,true,100)); // First 10% estimate plus two zero slots.
+    Test.assertEqual(3.33d,g.push(999,20,2000,true,100)); // Duplicate must not advance the average.
+    Test.assertEqual(6.67d,g.push(103,30,3000,true,100));
+    Test.assertEqual(10.0d,g.push(104,40,4000,true,100));
+    Test.assertEqual(11.33d,g.push(107,50,5000,true,100));
+    Test.assertEqual(14.0d,g.estimate()); // Unaveraged regression; canonical mean is (10+10+14)/3.
     Test.assertEqual(5,g.sampleCount());Test.assertEqual(10,g.point(0)[0]);
     Test.assertEqual(-10.0d,gradeLinearFixture(g,-10,-1,0,10));
     Test.assertEqual(200.0d,gradeLinearFixture(g,0,20,0,10));
@@ -26,16 +26,19 @@ function gradeRegression(logger) {
     Test.assertEqual(-2.13d,gradeLinearFixture(g,0,-1.0625d,0,50));
     Test.assertEqual(10.0d,gradeLinearFixture(g,1000000.0d,1,1000000000.0d,10));
     g.reset();
-    for(var estimate=1;estimate<=5;estimate+=1) { Test.assertEqual(estimate*2.0d,g.average(10)); }
-    Test.assertEqual(12.0d,g.average(20)); // Evict one real estimate once the mean is full.
-    g.reset();Test.assertEqual(-2.0d,g.average(-10));
+    var ramp=[0.0,0.0,3.33d,6.67d,10.0d,10.0d,10.0d];
+    for(var estimate=2;estimate<=4;estimate+=1) { Test.assertEqual(ramp[estimate],g.average(10)); }
+    Test.assertEqual(13.33d,g.average(20));
+    Test.assertEqual(16.67d,g.average(20));
+    Test.assertEqual(20.0d,g.average(20)); // A step replaces the old estimates after three updates.
+    g.reset();Test.assertEqual(-3.33d,g.average(-10));
     Test.assertEqual(0.0,g.average(10));
-    Test.assert(g.average(null)==null);Test.assertEqual(1.0d,g.average(5));
+    Test.assert(g.average(null)==null);Test.assertEqual(1.67d,g.average(5));
     g.reset();Test.assertEqual(0.0,g.average(-0.004d));
     // Late attachment follows the same immediate ramp; no five-second clock gate.
     g.reset();
     for(var late=0;late<=6;late+=1) {
-        Test.assertEqual(late<2?0.0:(late-1)*2.0d,g.push(100+late,late*10,60000+late*1000,true,100));
+        Test.assertEqual(ramp[late],g.push(100+late,late*10,60000+late*1000,true,100));
     }
     Test.assertEqual("10.0",Formatting.floating(10));
     Test.assertEqual("-2.1",Formatting.fixed(-2.06,1));
@@ -56,15 +59,15 @@ function gradeDistinctDistance(logger) {
     Test.assertEqual(0,g.point(0)[2]);Test.assertEqual(next,g._averageNext);
     // Replacement did not consume the next second's admission bucket.
     Test.assertEqual(0.0,g.push(101,10,1500,true,100));Test.assertEqual(2,g.sampleCount());
-    Test.assertEqual(2.0d,g.push(102,20,2000,true,100));
+    Test.assertEqual(3.33d,g.push(102,20,2000,true,100));
     next=g._averageNext;
-    Test.assertEqual(2.0d,g.push(102.5,20,2100,true,100));
+    Test.assertEqual(3.33d,g.push(102.5,20,2100,true,100));
     Test.assertEqual(3,g.sampleCount());Test.assertEqual(next,g._averageNext);
     Test.assertEqual(102.5,g.point(2)[1]);Test.assertEqual(2000,g.point(2)[2]);
-    Test.assertEqual(2.0d,g.push(999,20,2100,true,100)); // Duplicate time cannot overwrite altitude.
+    Test.assertEqual(3.33d,g.push(999,20,2100,true,100)); // Duplicate time cannot overwrite altitude.
     Test.assertEqual(102.5,g.point(2)[1]);
-    Test.assertEqual(2.0d,g.push(103,30,2500,true,100));Test.assertEqual(3,g.sampleCount());
-    Test.assertEqual(4.1d,g.push(103,30,3000,true,100));Test.assertEqual(4,g.sampleCount());
+    Test.assertEqual(3.33d,g.push(103,30,2500,true,100));Test.assertEqual(3,g.sampleCount());
+    Test.assertEqual(6.83d,g.push(103,30,3000,true,100));Test.assertEqual(4,g.sampleCount());
     Test.assertEqual(10.5d,g.estimate());
     // At full capacity, replacement neither evicts nor allocates an extra point.
     gradeLinearFixture(g,100,1,0,10);var head=g._head;next=g._averageNext;
@@ -85,7 +88,7 @@ function gradeRepeatedDistanceStartup(logger) {
         [8000,4.56,-0.2],[9000,14.64,-0.2],[10000,15.21,-0.2],
         [11000,18.22,-0.2],[12000,21.44,-0.2],[13000,24.84,-0.2],
         [14000,28.4,-0.2],[15000,32.17,-0.2]];
-    var dense=[0.0,0.0,0.0,0.0,-0.78d,-0.94d,-1.08d,-1.08d,-1.08d,-0.30d,-0.14d,0.0];
+    var dense=[0.0,0.0,0.0,0.0,-1.30d,-1.57d,-1.80d,-0.50d,-0.23d,0.0,0.0,0.0];
     for(var mode=0;mode<2;mode+=1) {
         var g=new GradeEstimator();
         for(var i=0;i<rows.size();i+=1) {
@@ -114,12 +117,13 @@ function gradeResetAndBounds(logger) {
     Test.assert(g.push(6,60,9000,true,100)==null);Test.assertEqual(0,g.sampleCount());
     Test.assert(g.push(6,60,10000,true,100)==null);
     Test.assertEqual(0.0,g.push(7,70,11000,true,100));
+    var ramp=[0.0,0.0,3.33d,6.67d,10.0d,10.0d,10.0d];
     for(var recovery=1;recovery<=6;recovery+=1) {
-        Test.assertEqual(recovery<2?0.0:(recovery-1)*2.0d,g.push(7+recovery,70+recovery*10,11000+recovery*1000,true,100));
+        Test.assertEqual(ramp[recovery],g.push(7+recovery,70+recovery*10,11000+recovery*1000,true,100));
     }
     Test.assertEqual(0.0,g.push(14,140,20000,true,100)); // Gap clears regression and average back to zeros.
     Test.assertEqual(0.0,g.push(15,150,21000,true,100));
-    Test.assertEqual(2.0d,g.push(16,160,22000,true,100));
+    Test.assertEqual(3.33d,g.push(16,160,22000,true,100));
     g.reset();
     Test.assertEqual(0.0,g.push(0,0,60000,true,100));
     Test.assertEqual(0.0,g.push(1,0,61000,true,100));
@@ -132,7 +136,7 @@ function gradeResetAndBounds(logger) {
     Test.assertEqual(0.0,g.push(3,29,4000,true,100));
     Test.assertEqual(0.0,g.push(4,39,5000,true,200));
     Test.assert(g.push(5,49,6000,false,200)==null);Test.assertEqual(0,g.sampleCount());
-    for(var i=0;i<150;i+=1) {g.push(0,i/10.0,i*1000,true,200);Test.assert(g.sampleCount()<=5);Test.assertEqual(5,g._averages.size());}
+    for(var i=0;i<150;i+=1) {g.push(0,i/10.0,i*1000,true,200);Test.assert(g.sampleCount()<=5);Test.assertEqual(3,g._averages.size());}
     Test.assertEqual(5,g.sampleCount());Test.assertEqual(145000,g.point(0)[2]);
     g.reset();g.push(0,0,0,true,200);g.push(1,1,500,true,200);Test.assertEqual(1,g.sampleCount());
     Test.assert(g.push(null,2,1000,true,200)==null);Test.assertEqual(0,g.sampleCount());
@@ -469,9 +473,10 @@ function acquisitionToSnapshot(logger) {
     acquisition.read(info,{});
     info.altitude=3; info.elapsedDistance=30; info.elapsedTime=1000; info.timerTime=1000;
     acquisition.read(info,{});
+    var ramp=[3.33d,6.67d,10.0d,10.0d,10.0d];
     for(var second=2;second<=6;second+=1) {
         info.altitude=second*3;info.elapsedDistance=second*30;info.elapsedTime=second*1000;info.timerTime=second*1000;
-        raw=acquisition.read(info,{});Test.assertEqual((second-1)*2.0d,raw["grade"]);
+        raw=acquisition.read(info,{});Test.assertEqual(ramp[second-2],raw["grade"]);
     }
     acquisition.laps.onLap(); raw=acquisition.read(info,{}); Test.assertEqual(1,raw["completed_laps"]);
     var s=new DisplaySettings();

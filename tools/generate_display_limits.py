@@ -48,8 +48,9 @@ def formatted(field, value, clock24=True):
     fmt=field['format']; unit=field['unit']
     if fmt=='duration':
         seconds=int(value); hours=seconds//3600; minute=(seconds%3600)//60
-        primary=f'{hours}:{minute:02}' if hours else f'{minute:02}'
-        return primary, f'.{seconds%60:02}' if hours<1 else ''
+        if seconds<60: return str(seconds), ''
+        primary=f'{hours}:{minute:02}' if hours else str(minute)
+        return primary, f'.{seconds%60:02}'
     if fmt=='clock':
         hour=int(value)//60; minute=int(value)%60
         return (f'{hour:02}:{minute:02}' if clock24 else f'{hour%12 or 12}:{minute:02}'), ''
@@ -68,7 +69,7 @@ def formatted(field, value, clock24=True):
 
 def segments(field, low, high, clock24):
     fmt=field['format']
-    if fmt=='duration': candidates=[(0,3599),(3600,35999),(36000,359999)]; step=1
+    if fmt=='duration': candidates=[(0,59),(60,599),(600,3599),(3600,35999),(36000,359999)]; step=1
     elif fmt=='clock':
         candidates=[(0,1439)] if clock24 else [(0,59),(60,599),(600,779),(780,1319),(1320,1439)]
         step=1
@@ -255,7 +256,7 @@ def generate():
                 w,h=cell_minimum(device,enlarged)
                 for statute in [False,True]:
                     domain=list(domains[field['id']]['normal_range'].values())[int(statute)] if len(domains[field['id']]['normal_range'])==2 else next(iter(domains[field['id']]['normal_range'].values()))
-                    if field['format']=='duration': domain=[0,359999]
+                    if field['format']=='duration': domain=[value//1000 for value in domain]
                     unit=units(field,statute)
                     for shown in [False,True]:
                         for clock24 in ([True,False] if field['format']=='clock' else [True]):
@@ -285,7 +286,7 @@ def generate():
                             else: fixture_by_group[group['id']].append([index,statute,not shown,clock24,enlarged,samples])
                             record['contexts'].append(context)
         records.append(record)
-    result=dict(scope='Current APP-24 fonts fit complete clocks and duration groups with seconds only below one hour. Conservative normal intervals, not maximum representable sets; none is an explicit limitation, never a passing fit assertion. Bounds apply after conversion and presentation rounding. Other values retain APP-34 fallback. Not sensor validity or hardware qualification.',
+    result=dict(scope='Current APP-24 fonts fit complete clocks and the declared three-stage duration groups. Conservative normal intervals, not maximum representable sets; none is an explicit limitation, never a passing fit assertion. Bounds apply after conversion and presentation rounding. Other values retain APP-34 fallback. Not sensor validity or hardware qualification.',
                 groups=groups,conditions='Full-screen dimensions; every native enlargement count, either alignment, Day/Night, worst applicable one-pixel halo. Regular role is absent from four-row/two-enlarged grids. Optional heading cardinal text may be omitted; required primary/secondary text may not.',fields=records)
     return result,fixture_by_group,missing_by_group
 
@@ -327,8 +328,8 @@ def main():
                 size=group['sizes']['BIG_SIZE' if enlarged else 'REGULAR_SIZE']; nm=metrics(fonts['Value'+str(size)])
                 w,h=cell_minimum(devices[group['products'][0]],enlarged)
                 assert fits('00:00','','time',nm,lm,label['line_height'],w,h,1), (group['id'],size,'clock')
-                assert fits('59','.59','timer',nm,lm,label['line_height'],w,h,1), (group['id'],size,'timer seconds')
-                assert fits('1:00','','timer',nm,lm,label['line_height'],w,h,1), (group['id'],size,'timer hours')
+                for text, secondary in [('59',''),('1','.00'),('59','.59'),('1:00','.00'),('9:59','.59')]:
+                    assert fits(text,secondary,'timer',nm,lm,label['line_height'],w,h,1), (group['id'],size,text,secondary)
     print('Checked' if args.check else 'Generated','32 layout-specific display contracts at the pinned APP-24 fonts.')
 
 

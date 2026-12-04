@@ -24,13 +24,13 @@ class RangeContracts(unittest.TestCase):
     def test_full_day_is_not_12_hour_text(self):
         self.assertTrue(self.check('Normal display range: the full day, from 00:00 through 23:59 in 24-hour notation.',[(False,0,1439)],field={'id':'time_of_day','format':'clock'}))
     def test_duration(self):
-        self.assertTrue(self.check('Normal display range: 0:00:00 to 99:59:59 elapsed h:mm:ss.',[(False,0,359999)],field={'id':'activity_timer','format':'duration'}))
+        self.assertTrue(self.check('Normal display range: 0:00:00 to 9:59:59 elapsed h:mm:ss.',[(False,0,35999)],field={'id':'activity_timer','format':'duration'}))
     def test_duration_seconds_boundary(self):
         field={'format':'duration','unit':''}
-        for seconds,expected in [(0,('00','.00')),(65,('01','.05')),
-                                 (3599,('59','.59')),(3600,('1:00','')),
-                                 (3601,('1:00','')),(35999,('9:59','')),
-                                 (36000,('10:00','')),(360000,('100:00',''))]:
+        for seconds,expected in [(0,('0','')),(59,('59','')),(60,('1','.00')),(65,('1','.05')),
+                                 (3599,('59','.59')),(3600,('1:00','.00')),
+                                 (3601,('1:00','.01')),(35999,('9:59','.59')),
+                                 (36000,('10:00','.00')),(360000,('100:00','.00'))]:
             with self.subTest(seconds=seconds):
                 self.assertEqual(expected,formatted(field,seconds))
     def test_missing_and_ambiguous_ranges_fail(self):

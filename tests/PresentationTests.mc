@@ -27,7 +27,10 @@ function presentationSettingsAndUnits(logger) {
                     if("clock".equals(Catalog.FORMATS[index])) {label+=" | pm";}
                     Test.assertEqual(label,value[ValueRecord.LABEL]);
                     if("duration".equals(Catalog.FORMATS[index])) {
-                        Test.assertEqual("00",value[ValueRecord.TEXT]);Test.assertEqual(".00",value[ValueRecord.UNIT]);
+                        Test.assertEqual("0",value[ValueRecord.TEXT]);Test.assertEqual("",value[ValueRecord.UNIT]);
+                        raw[Catalog.IDS[index]]=3661000;
+                        var longDuration=engine.prepareWithPreferences(raw,settings,true,device,clock)[:values][0];
+                        Test.assertEqual("1:01",longDuration[ValueRecord.TEXT]);Test.assertEqual(".01",longDuration[ValueRecord.UNIT]);
                     } else if("clock".equals(Catalog.FORMATS[index])) {
                         Test.assertEqual("1:05",value[ValueRecord.TEXT]);Test.assertEqual("",value[ValueRecord.UNIT]);
                     } else {Test.assertEqual("",value[ValueRecord.UNIT]);Test.assert(value[ValueRecord.TEXT]!=null);}
@@ -137,7 +140,7 @@ function presentationThemeAndActivity(logger) {
     var next=engine.compute({"current_power"=>400,"activity_timer"=>65000,"elapsed_time"=>4000,"_sampling_enabled"=>true},settings);
     Test.assertEqual("300",next[:values][0][ValueRecord.TEXT]);
     Test.assertEqual("3s watts",next[:values][0][ValueRecord.LABEL]);Test.assertEqual("",next[:values][0][ValueRecord.UNIT]);
-    Test.assertEqual("01",next[:values][1][ValueRecord.TEXT]); Test.assertEqual(".05",next[:values][1][ValueRecord.UNIT]);
+    Test.assertEqual("1",next[:values][1][ValueRecord.TEXT]); Test.assertEqual(".05",next[:values][1][ValueRecord.UNIT]);
     return true;
 }
 
@@ -309,17 +312,20 @@ function gridTypeAndRepaint(logger) {
     return true;
 }
 
-// APP-24: full clock and below/above-hour duration groups fit every native cell.
+// APP-24: full clock and all three duration display tiers fit every native cell.
 (:test)
 function clockAndDurationFitEveryLayout(logger) {
-    for(var kind=0;kind<4;kind+=1) {
+    var primary=["00:00","13:05","59","1","59","1:00","9:59"];
+    var secondary=["","","",".00",".59",".00",".59"];
+    var duration=[0,0,59999,60000,3599999,3600000,35999999];
+    for(var kind=0;kind<duration.size();kind+=1) {
         for(var big=0;big<=2;big+=1) {
             for(var align=0;align<2;align+=1) {
                 var settings=new DisplaySettings();var props={"a_big"=>big,"a_align"=>align};
                 var id=kind>=2?"activity_timer":"time_of_day";
                 for(var slot=1;slot<=10;slot+=1) { props["a"+slot.toString()]=id; }
                 settings.apply(props);var clock=new PresentationClock();clock.hour=kind==0?0:13;clock.min=kind==0?0:5;
-                var snapshot=new SnapshotEngine().prepareWithPreferences({"activity_timer"=>kind==2?3599999:3600000},settings,true,new PresentationDevice(false,true,false),clock);
+                var snapshot=new SnapshotEngine().prepareWithPreferences({"activity_timer"=>duration[kind]},settings,true,new PresentationDevice(false,true,false),clock);
                 var dc=new PresentationDrawDc(profileDrawWidth(),profileDrawHeight());
                 for(var n=0;n<snapshot[:values].size();n+=1) {
                     // Capability fixture reserves the largest one-pixel contour.
@@ -329,8 +335,8 @@ function clockAndDurationFitEveryLayout(logger) {
                 var cells=Grid.plan(dc.getWidth(),dc.getHeight(),DeviceProfile.DESIGN_ROWS,big);
                 Test.assertEqual(cells.size(),renderer._runs.size());
                 for(var f=0;f<cells.size();f+=1) {
-                    Test.assertEqual(kind==0?"00:00":(kind==1?"13:05":(kind==2?"59":"1:00")),renderer._runs[f].text);
-                    Test.assertEqual(kind==2?".59":"",renderer._runs[f].unit);
+                    Test.assertEqual(primary[kind],renderer._runs[f].text);
+                    Test.assertEqual(secondary[kind],renderer._runs[f].unit);
                 }
                 verifyDrawRecords(dc,renderer,snapshot,cells,0,1,align);
             }

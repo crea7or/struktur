@@ -35,8 +35,8 @@ def main():
     # Development can track reviewed changes in Draft; build.ps1 separately
     # requires every current requirement to be Approved for release/package.
     contracts=read('config/acquisition-contracts.json')
-    assert contracts['requirement_revisions']=={k:by_id[k]['head_change_seq'] for k in ['DVS-29','DVS-34','DVS-39']}
-    assert contracts['grade']==dict(maximum_samples=5,minimum_regression_samples=3,warmup_grade=0,canonical_decimal_places=2,stationary_reset_s=3,maximum_sample_gap_ms=2000,display_decimal_places=1,temporal_average_samples=5,temporal_average_initial_value=0,temporal_average_divisor=5,sample_basis='distinct_distance',same_distance='replace_latest_altitude_without_advancing_windows',replacement_preserves_admission_time=True)
+    assert contracts['requirement_revisions']=={k:by_id[k]['head_change_seq'] for k in ['DVS-29','DVS-34','DVS-39','FR-16452','FR-16453']}
+    assert contracts['grade']==dict(maximum_samples=5,minimum_regression_samples=3,warmup_grade=0,canonical_decimal_places=2,stationary_reset_s=3,maximum_sample_gap_ms=2000,display_decimal_places=1,temporal_average_samples=3,temporal_average_initial_value=0,temporal_average_divisor=3,sample_basis='distinct_distance',same_distance='replace_latest_altitude_without_advancing_windows',replacement_preserves_admission_time=True)
     assert contracts['temperature']==dict(background_interval_s=300,maximum_read_cache_age_s=360,onboard_only=True,unverified_source='unavailable')
     supporting=read('requirements/supporting-approved-snapshot.json')
     support_baseline=read('requirements/supporting-approved-baseline.json')
@@ -194,7 +194,6 @@ def main():
     assert 'var enabled=false;' in (ROOT/'source/RuntimeMetrics.mc').read_text(encoding='utf-8')
     assert 'RuntimeMetrics.enabled=true;' in (ROOT/'validation/memory/MemoryValidation.mc').read_text(encoding='utf-8')
     assert all((ROOT/path).exists() for row in trace for path in row['source'])
-    assert 'const PAD_LEADING_MINUTES = null' in production or 'const PAD_LEADING_MINUTES = true' in production or 'const PAD_LEADING_MINUTES = false' in production
     result=dict(status='passed project input consistency checks',reviewed_workspace_requirements=len(by_id),approved_requirements=sum(r['status']=='approved' for r in by_id.values()),approved_supporting_records=sum(r['status']=='approved' for r in supporting),draft_requirements=[r['stable_id'] for r in by_id.values() if r['status']=='draft'],candidate_products=len(devices),
                 settings=len(props),selectable_values=len(fields),verified_font_assets=2,generated_font_atlases=len(fonts['fonts']),
                 planned_monkeyc_test_functions=tests.count('(:test)'),monkeyc_compilation='not run',

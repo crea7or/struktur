@@ -202,7 +202,7 @@ class SnapshotEngine {
                 }
             }
             else if(d[SnapshotDescriptor.STYLE]==2) {
-                var duration=Formatting.durationParts(value,PresentationPolicy.PAD_LEADING_MINUTES);
+                var duration=Formatting.durationParts(value);
                 text=duration[0]; unit=duration[1];
             }
             else if(d[SnapshotDescriptor.STYLE]==3) {

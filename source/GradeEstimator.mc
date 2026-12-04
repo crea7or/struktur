@@ -3,6 +3,7 @@ using Toybox.Math;
 // DVS-29: one bounded five-distinct-distance regression in producer metres/milliseconds.
 class GradeEstimator {
     const CAPACITY=5;
+    const AVERAGE_CAPACITY=3;
     var _points as Lang.Array;
     var _head as Lang.Number=0;
     var _count as Lang.Number=0;
@@ -11,25 +12,25 @@ class GradeEstimator {
     var _progressTime as Lang.Numeric or Null;
     var _identity as Lang.Numeric or Null;
     var _value as Lang.Numeric or Null;
-    var _averages=[0.0d,0.0d,0.0d,0.0d,0.0d];
+    var _averages as Lang.Array;
     var _averageNext=0;
-    function initialize() { _points=new [CAPACITY]; reset(); }
+    function initialize() { _points=new [CAPACITY]; _averages=new [AVERAGE_CAPACITY]; reset(); }
     function clearWindow() {
         for(var i=0;i<CAPACITY;i+=1) { _points[i]=null; }
         _head=0; _count=0; _value=null; clearAverage();
     }
     function clearAverage() {
-        for(var i=0;i<CAPACITY;i+=1) { _averages[i]=0.0d; }
+        for(var i=0;i<AVERAGE_CAPACITY;i+=1) { _averages[i]=0.0d; }
         _averageNext=0;
     }
-    // Missing startup estimates contribute zero; the divisor remains five.
+    // Missing startup estimates contribute zero; the divisor remains three.
     function average(value) {
         if(!Numeric.finite(value) || !Numeric.finite(value*100.0d)) { clearAverage();return null; }
-        _averages[_averageNext]=Numeric.whole(value*100.0d);_averageNext=(_averageNext+1)%CAPACITY;
+        _averages[_averageNext]=Numeric.whole(value*100.0d);_averageNext=(_averageNext+1)%AVERAGE_CAPACITY;
         var sum=0.0d;
-        for(var i=0;i<CAPACITY;i+=1) { sum+=_averages[i]; }
+        for(var i=0;i<AVERAGE_CAPACITY;i+=1) { sum+=_averages[i]; }
         if(!Numeric.finite(sum)) { clearAverage();return null; }
-        var rounded=Numeric.whole(sum/CAPACITY)/100.0d;
+        var rounded=Numeric.whole(sum/AVERAGE_CAPACITY)/100.0d;
         if(!Numeric.finite(rounded)) { clearAverage();return null; }
         return rounded==0?0.0:rounded;
     }

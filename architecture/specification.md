@@ -1,6 +1,6 @@
 # Struktur — current requirements snapshot
 
-Working specification updated: **5 November 2026**. This specification preserves current review states. Test definitions are separate from execution results.
+Working specification updated: **4 December 2026**. This specification preserves current review states. Test definitions are separate from execution results.
 
 Field identity, labels, units, header templates and precision are stored as typed attributes. Conditional precision uses PRECISION_RULE rather than numeric PRECISION.
 
@@ -215,7 +215,7 @@ Field identity, labels, units, header templates and precision are stored as type
 - [FR-16455 — Guarantee the normal grade display range](#fr-16455)
 - [FR-16454 — Draw the grade horizon for Whole cell coverage](#fr-16454)
 - [FR-16453 — Reset grade history after invalid input or lost progress](#fr-16453)
-- [FR-16452 — Average the latest five grade estimates](#fr-16452)
+- [FR-16452 — Average the latest three grade estimates](#fr-16452)
 - [FR-16451 — Keep or invalidate the completed-lap count](#fr-16451)
 - [FR-16450 — Reject discontinuous current-lap sensor intervals](#fr-16450)
 - [FR-16449 — Invalidate current-lap values when continuity is lost](#fr-16449)
@@ -3927,9 +3927,9 @@ This geometry overrides generic Whole cell coverage. The app must remove the hor
 <a id="fr-16453"></a>
 ## FR-16453 — Reset grade history after invalid input or lost progress
 
-Type: requirement | State: approved | Revision: 7
+Type: requirement | State: draft | Revision: 9
 
-The app must clear regression history and set all five average slots to zero after invalid input, decreasing distance, or decreasing time.
+The app must clear regression history and set all three average slots to zero after invalid input, decreasing distance, or decreasing time.
 Also reset after a gap over 2000 milliseconds, pause, stop, or reset.
 After three seconds without distance progress, the app must keep grade unavailable until progress resumes.
 
@@ -3938,13 +3938,13 @@ After three seconds without distance progress, the app must keep grade unavailab
 - derived_from: [DVS-52](#dvs-52)
 
 <a id="fr-16452"></a>
-## FR-16452 — Average the latest five grade estimates
+## FR-16452 — Average the latest three grade estimates
 
-Type: requirement | State: approved | Revision: 7
+Type: requirement | State: draft | Revision: 9
 
-The app must initialize five estimate slots to zero.
+The app must initialize three estimate slots to zero.
 For each newly admitted point, the app must replace the oldest slot with the regression estimate.
-Immediately publish the mean of all five slots. Unfilled startup slots contribute zero.
+Immediately publish the mean of all three slots. Unfilled startup slots contribute zero.
 The app must round the mean to two decimal places, with exact halves away from zero. The app must not publish negative zero.
 
 **Relations**
@@ -4057,10 +4057,10 @@ Disabled halos leave contrast colors, geometry, margins, and reserved clearance 
 <a id="nfr-1"></a>
 ## NFR-1 — Verify the fixed numeric fonts with clock and timer groups
 
-Type: requirement | State: approved | Revision: 8
+Type: requirement | State: draft | Revision: 10
 
 At full-screen bounds, the two primary font roles must fit the full text `00:00`.
-The two roles must also fit primary text `59`, secondary text `.59`, and a two-pixel gap below one hour. From one hour, the duration fit checks must use primary text without secondary seconds, under [DVS-13](#dvs-13).
+The two roles must also fit `59` with no secondary text at 59 seconds, `59` with secondary `.59` at 59:59, and `1:00` with secondary `.00` at one hour. Include the two-pixel gap whenever secondary seconds are present under [DVS-13](#dvs-13).
 The development process must include the four-pixel horizontal margins, maximum one-pixel halo, reserved header height, and vertical gap.
 The development process must examine this constraint during font generation and verification. The development process must not scale fonts at runtime.
 Other values and full headers use their field-specific normal ranges.
@@ -4521,7 +4521,7 @@ Normal display range: 0 to 200 in the selected speed unit. Apply [APP-55](#app-5
 <a id="func-4"></a>
 ## FUNC-4 — Lap time
 
-Type: requirement | State: approved | Revision: 48
+Type: requirement | State: draft | Revision: 51
 
 | Attribute | Value |
 | --- | --- |
@@ -4529,7 +4529,7 @@ Type: requirement | State: approved | Revision: 48
 | IDENTIFIER | lap_time |
 | LABEL | lap time |
 | LABEL_AND_UNIT | "" |
-| PRECISION_RULE | 1 second below 1 h; 1 minute from 1 h |
+| PRECISION_RULE | 1 second |
 | UNIT | "" |
 
 The app must calculate lap time as timerTime minus the known lap-start active-timer baseline, in milliseconds.
@@ -4537,7 +4537,7 @@ The calculation is valid only with valid, nonnegative counters and a known basel
 Missing or decreasing counters make lap time unavailable. Format it under [DVS-13](#dvs-13).
 Color source: none.
 
-Normal display range: 0:00:00 to 99:59:59 elapsed h:mm:ss. Apply [APP-55](#app-55).
+Normal display range: 0:00:00 to 9:59:59 elapsed h:mm:ss. Outside this range, retain all required duration components and use the standard overflow behavior when they do not fit. Apply [APP-55](#app-55).
 
 **Relations**
 
@@ -4786,7 +4786,7 @@ The normal display range is defined by [FR-16459](#fr-16459). Coloring uses [DVS
 <a id="dvs-31"></a>
 ## DVS-31 — Elapsed time
 
-Type: requirement | State: approved | Revision: 67
+Type: requirement | State: draft | Revision: 70
 
 | Attribute | Value |
 | --- | --- |
@@ -4794,13 +4794,13 @@ Type: requirement | State: approved | Revision: 67
 | IDENTIFIER | elapsed_time |
 | LABEL | elapsed |
 | LABEL_AND_UNIT | "" |
-| PRECISION_RULE | 1 second below 1 h; 1 minute from 1 h |
+| PRECISION_RULE | 1 second |
 | UNIT | "" |
 
 The app must display Activity.Info.elapsedTime in milliseconds as the elapsed duration, including pauses.
 The app must accept nonnegative values. Format the duration under [DVS-13](#dvs-13).
 Color source: none.
-Normal display range: 0:00:00 to 99:59:59 elapsed h:mm:ss. Apply [APP-55](#app-55).
+Normal display range: 0:00:00 to 9:59:59 elapsed h:mm:ss. Outside this range, retain all required duration components and use the standard overflow behavior when they do not fit. Apply [APP-55](#app-55).
 
 **Relations**
 
@@ -4809,7 +4809,7 @@ Normal display range: 0:00:00 to 99:59:59 elapsed h:mm:ss. Apply [APP-55](#app-5
 <a id="dvs-30"></a>
 ## DVS-30 — Activity timer
 
-Type: requirement | State: approved | Revision: 67
+Type: requirement | State: draft | Revision: 70
 
 | Attribute | Value |
 | --- | --- |
@@ -4817,13 +4817,13 @@ Type: requirement | State: approved | Revision: 67
 | IDENTIFIER | activity_timer |
 | LABEL | timer |
 | LABEL_AND_UNIT | "" |
-| PRECISION_RULE | 1 second below 1 h; 1 minute from 1 h |
+| PRECISION_RULE | 1 second |
 | UNIT | "" |
 
 The app must display Activity.Info.timerTime in milliseconds as the active duration, excluding stopped time.
 The app must accept nonnegative values. Format the duration under [DVS-13](#dvs-13).
 Color source: none.
-Normal display range: 0:00:00 to 99:59:59 elapsed h:mm:ss. Apply [APP-55](#app-55).
+Normal display range: 0:00:00 to 9:59:59 elapsed h:mm:ss. Outside this range, retain all required duration components and use the standard overflow behavior when they do not fit. Apply [APP-55](#app-55).
 
 **Relations**
 
@@ -4863,24 +4863,28 @@ The normal display range is defined by [FR-16455](#fr-16455). Coloring and horiz
 <a id="dvs-13"></a>
 ## DVS-13 — Duration values display format
 
-Type: requirement | State: approved | Revision: 73
+Type: requirement | State: draft | Revision: 75
 
 The app must truncate nonnegative durations to whole seconds.
-Below one hour, the app must display two-digit minutes as the primary value and append two-digit seconds as `.SS` in the numeric secondary role.
-At one hour or more, the app must display unpadded hours followed by a colon and two-digit minutes. The app must omit the dot and seconds.
+From 0 through 59 whole seconds, the app must display unpadded seconds in the primary numeric role, with no secondary value.
+From 1:00 through 59:59, the app must display unpadded minutes in the primary numeric role and append two-digit seconds as `.SS` in the numeric secondary role.
+At one hour or more, the primary value must be unpadded hours followed by a colon and two-digit minutes. The app must retain `.SS` in the numeric secondary role.
 Hours must not wrap.
 
 Unit visibility must not change these components. The app must not create seconds for an invalid duration.
 
 | Duration | Primary | Secondary |
 | --- | --- | --- |
-| 0 seconds | 00 | .00 |
-| 65 seconds | 01 | .05 |
+| 0 seconds | 0 | None |
+| 59 seconds | 59 | None |
+| 60 seconds | 1 | .00 |
+| 65 seconds | 1 | .05 |
 | 59:59 | 59 | .59 |
-| 1 hour | 1:00 | None |
-| 9:59:59 | 9:59 | None |
-| 10 hours | 10:00 | None |
-| 100 hours | 100:00 | None |
+| 1 hour | 1:00 | .00 |
+| 1:01:01 | 1:01 | .01 |
+| 9:59:59 | 9:59 | .59 |
+| 10 hours | 10:00 | .00 |
+| 100 hours | 100:00 | .00 |
 
 **Relations**
 
@@ -4977,13 +4981,13 @@ Test description
 <a id="tfnc-6"></a>
 ## TFNC-6 — Unit conversion and complete duration formatting
 
-Type: test | State: draft | Revision: 24
+Type: test | State: draft | Revision: 28
 
 Purpose: Unit conversion and clock/duration formats.
 
 Requirement references: [DVS-13](#dvs-13), [DVS-30](#dvs-30), [DVS-31](#dvs-31), [DVS-32](#dvs-32), [SPEC-157](#spec-157).
 
-Procedure and expected results: Check 10m/s -> 36km/h, 1609.344m -> 1mi and 0C -> 32F. Use the exact boundary cases in [DVS-13](#dvs-13) through 100h, including omission of seconds from exactly 1h for timer, elapsed time and lap time. Verify separate timer/elapsed paths, invalid times and both clock modes with the [DVS-32](#dvs-32) header indicator. Retain [DVS-42](#dvs-42) zone classification checks.
+Procedure and expected results: Check 10m/s -> 36km/h, 1609.344m -> 1mi and 0C -> 32F. Use the exact boundary cases in [DVS-13](#dvs-13) through 100h, including primary-only seconds below 1 minute, unpadded minutes with secondary seconds from 1 minute, and hours with padded minutes and retained secondary seconds from 1 hour. Apply all three tiers to timer, elapsed time and lap time. Verify separate timer/elapsed paths, invalid times and both clock modes with the [DVS-32](#dvs-32) header indicator. Retain [DVS-42](#dvs-42) zone classification checks.
 
 Executable source to update/verify: `tests/CoreTests.mc`, `unitsAndExplicitFormatPolicy`.
 
@@ -4997,7 +5001,7 @@ Evidence follows [SPEC-162](#spec-162). This definition asserts no execution; hi
 <a id="tui-9"></a>
 ## TUI-9 — Complete clock and duration groups fit native cells
 
-Type: test | State: draft | Revision: 10
+Type: test | State: draft | Revision: 14
 
 Purpose: Complete clock and duration groups fit native cells.
 
@@ -5005,7 +5009,7 @@ Suite: Core. Default fast regression after app changes; no Memory or Placement w
 
 Requirement references: [APP-24](#app-24), [DVS-13](#dvs-13), [DVS-32](#dvs-32), [APP-34](#app-34).
 
-Procedure and expected results: Require complete 00:00 and 13:05 clocks, 59 with secondary .59 below one hour, and 1:00 without secondary seconds from one hour at fixed fonts in every native enlargement count and alignment, including required secondary seconds and one-pixel halos. No overflow or compact substitution.
+Procedure and expected results: Require complete 00:00 and 13:05 clocks, 59 with no suffix at 59 seconds, 1 with secondary .00 at one minute, 59 with secondary .59 at 59:59, and 1:00 with secondary .00 at one hour at fixed fonts in every native enlargement count and alignment, including required secondary seconds and one-pixel halos. No overflow or compact substitution.
 
 Executable source: `tests/PresentationTests.mc`; named test `clockAndDurationFitEveryLayout`.
 
@@ -5567,11 +5571,11 @@ Evidence follows [SPEC-162](#spec-162); this focused definition is not a full pr
 <a id="tfnc-11"></a>
 ## TFNC-11 — Grade continuity and bounded sample history
 
-Type: test | State: draft | Revision: 32
+Type: test | State: draft | Revision: 36
 
 Purpose: Verify [DVS-29](#dvs-29) continuity and bounded history. Suite: Core.
 
-Duplicate time does not refresh inactivity. Repeated distance updates altitude but not distance-progress time; at 3000 ms without progress, grade stays unavailable until movement resumes. Replacement does not evict a point from a full five-distinct-distance FIFO. Permit a 2000 ms gap; reset for 2001 ms, counter/identity regression, invalid input and non-running state. Reset regression and zero-initialized average together. Recovery with three new linear 10% points publishes 0,0,2%. Pause/reset and duplicate slots/settings/draws must not reuse stale history or advance windows.
+Duplicate time does not refresh inactivity. Repeated distance updates altitude but not distance-progress time; at 3000 ms without progress, grade stays unavailable until movement resumes. Replacement does not evict a point from a full five-distinct-distance FIFO. Permit a 2000 ms gap; reset for 2001 ms, counter/identity regression, invalid input and non-running state. Reset regression and zero-initialized average together. Recovery with three new linear 10% points publishes 0,0,3.33%. Pause/reset and duplicate slots/settings/draws must not reuse stale history or advance windows.
 
 Executable: tests/AcquisitionTests.mc, gradeResetAndBounds and gradeDistinctDistance. This is a definition, not a memory measurement or execution.
 
@@ -5582,13 +5586,13 @@ Executable: tests/AcquisitionTests.mc, gradeResetAndBounds and gradeDistinctDist
 <a id="tfnc-10"></a>
 ## TFNC-10 — Grade regression, distinct distances and startup averaging
 
-Type: test | State: draft | Revision: 38
+Type: test | State: draft | Revision: 42
 
 Purpose: Verify [DVS-29](#dvs-29) regression and startup averaging. Suite: Core.
 
-Require linear +/-10% ramps 0,0,+/-2,+/-4,+/-6,+/-8,+/-10; retain signed, large-value, rounding and degenerate-denominator checks. At unchanged distance keep only the latest altitude, without changing point count, FIFO, admission time, published grade or average cursor. A replacement must not block movement in that second. Duplicate timestamps remain ignored.
+Require linear +/-10% ramps 0,0,+/-3.33,+/-6.67,+/-10; retain signed, large-value, rounding and degenerate-denominator checks. At unchanged distance keep only the latest altitude, without changing point count, FIFO, admission time, published grade or average cursor. A replacement must not block movement in that second. Duplicate timestamps remain ignored.
 
-With relative altitudes -105.4,0,0,-0.2,-0.2 at distances 0,0,0,1.68,4.56 and one-second delivery, require 0,0,0,0,-0.78%; continued fixed altitude gives -0.94,-1.08,-1.08,-1.08,-0.30,-0.14,0. Original timestamp gaps follow the reset contract. Do not clamp or invent sensor data.
+With relative altitudes -105.4,0,0,-0.2,-0.2 at distances 0,0,0,1.68,4.56 and one-second delivery, require 0,0,0,0,-1.30%; continued fixed altitude gives -1.57,-1.80,-0.50,-0.23,0,0,0. Original timestamp gaps follow the reset contract. Do not clamp or invent sensor data.
 
 Executable: tests/AcquisitionTests.mc, gradeRegression, gradeDistinctDistance and gradeRepeatedDistanceStartup. Definitions are separate from execution evidence.
 
@@ -5861,13 +5865,13 @@ Dispatch bounded batches of transitions/settings changes across native drawing c
 <a id="tfnc-17"></a>
 ## TFNC-17 — Shared acquisition integration and duplicate slots
 
-Type: test | State: draft | Revision: 32
+Type: test | State: draft | Revision: 36
 
 Purpose: Shared acquisition integration and duplicate slots.
 
 Requirement references: [DVS-29](#dvs-29), [DVS-34](#dvs-34), [DVS-39](#dvs-39), [DVS-36](#dvs-36), [FUNC-9](#func-9).
 
-Procedure and expected results: Replay fresh-session activity -> zero-initialized average ramp (0,0,2,4,6,8,10%) -> confirmed 10% grade -> confirmed lap; duplicate grade/lap/temperature slots share one value. Check metric/statute temperature formatting with effects based on raw Celsius, cache expiry, paused grade with preserved laps, and cardinal suffix only when measured width fits.
+Procedure and expected results: Replay fresh-session activity -> zero-initialized average ramp (0,0,3.33,6.67,10%) -> confirmed 10% grade -> confirmed lap; duplicate grade/lap/temperature slots share one value. Check metric/statute temperature formatting with effects based on raw Celsius, cache expiry, paused grade with preserved laps, and cardinal suffix only when measured width fits.
 
 Executable source: `tests/AcquisitionTests.mc`; fixture `acquisitionToSnapshot`.
 
@@ -6152,9 +6156,9 @@ Assert exact shared RGB values for HR/cadence zones 1..5 and power zones 1..7 pl
 <a id="tfnc-21"></a>
 ## TFNC-21 — Verify current-lap fields, averages and boundary lifecycle
 
-Type: test | State: approved | Revision: 24
+Type: test | State: draft | Revision: 26
 
-Planned acceptance definition; no execution or implementation is asserted. Verify all six lap fields and the exact labels from their field definitions, codes 26..31, units and full/regular/enlarged/duplicate/hidden layouts. Prove existing 0..25 mappings, saved assignments, ten-slot defaults in both banks and the active catalogue in [SPEC-155](#spec-155) are exposed and the retired use_units_as_labels key is ignored. A full lap of 1000 m over 120000 active ms gives 1.00 km / 02.00 / 30.0 km/h; verify statute conversion, .SS preservation, zero distance and zero-duration unavailability. Use irregular-spacing/zero/missing-channel fixtures against [FUNC-10](#func-10). Verify all channel and time values at confirmed boundaries, including unavailable means until positive covered time.
+Planned acceptance definition; no execution or implementation is asserted. Verify all six lap fields and the exact labels from their field definitions, codes 26..31, units and full/regular/enlarged/duplicate/hidden layouts. Prove existing 0..25 mappings, saved assignments, ten-slot defaults in both banks and the active catalogue in [SPEC-155](#spec-155) are exposed and the retired use_units_as_labels key is ignored. A full lap of 1000 m over 120000 active ms gives 1.00 km / 2.00 / 30.0 km/h; verify statute conversion, .SS preservation, zero distance and zero-duration unavailability. Use irregular-spacing/zero/missing-channel fixtures against [FUNC-10](#func-10). Verify all channel and time values at confirmed boundaries, including unavailable means until positive covered time.
 
 Exercise fresh activity, late loading while running/paused, recovery at the next confirmed boundary independently of an unknown completed-lap total, manual/Auto Lap, optional lap2 once-only fallback, workout-step-only notifications, pause/stop/resume, save/discard/reset, old events, identity/counter regressions and lost callback continuity under [FUNC-9](#func-9). Verify per-channel availability/coverage, first-sample seeding, gaps, duplicate/out-of-order samples, overflow and long-duration bounded memory. A missing boundary baseline remains unavailable rather than using a cached counter or activity-wide average. Changing settings/layout/visibility does not reset acquisition; drawing adds no samples.
 
@@ -6608,13 +6612,13 @@ Team always displays header `team` and no unit under [SPEC-253](#spec-253); phys
 <a id="tfnc-7"></a>
 ## TFNC-7 — Measured caption and duration fitting
 
-Type: test | State: approved | Revision: 24
+Type: test | State: draft | Revision: 26
 
 Purpose: Fixed-font caption fitting.
 
 Requirement references: [APP-21](#app-21), [APP-24](#app-24), [APP-25](#app-25), [APP-34](#app-34), [DVS-3](#dvs-3), [DVS-13](#dvs-13).
 
-Procedure and expected results: Measure complete headers and primary/secondary ink bounds in both alignments. Use exactly the three fixed profile fonts; required content must fit or use the defined overflow/fallback state. Long durations do not select another font size or drop required hour digits. Check label-height vertical inset and omitted-secondary width.
+Procedure and expected results: Measure complete headers and primary/secondary ink bounds in both alignments. Use exactly the three fixed profile fonts; required content must fit or use the defined overflow/fallback state. Long durations do not select another font size or drop required hour digits. Check label-height vertical inset, primary-only width below one minute, and combined primary/secondary width from one minute onward.
 
 Suite: Placement. Explicit user request only.
 

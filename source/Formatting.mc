@@ -35,24 +35,15 @@ module Formatting {
         var whole=Numeric.whole(value);
         return whole==0?"0":whole.format("%.0f");
     }
-    // DVS-13/DEC-DURATION: production selects two-digit leading minutes explicitly.
-    function duration(milliseconds, padLeadingMinutes) {
-        if (!Numeric.finite(milliseconds) || milliseconds < 0) { return null; }
-        var seconds = Math.floor(milliseconds / 1000).toNumber();
+    // DVS-13: seconds move to the small numeric role at one minute.
+    function durationParts(milliseconds) {
+        if (!Numeric.finite(milliseconds) || milliseconds < 0) { return [null,""]; }
+        var seconds = Math.floor(milliseconds / 1000.0d).toLong();
+        if (seconds < 60) { return [seconds.toString(),""]; }
         var hours = seconds / 3600;
-        var minutes = (seconds % 3600) / 60;
-        var remainder = seconds % 60;
-        if (hours > 0) { return hours.toString() + ":" + minutes.format("%02d"); }
-        if (padLeadingMinutes == null) { return null; }
-        return minutes.format(padLeadingMinutes ? "%02d" : "%d") + "." + remainder.format("%02d");
-    }
-    // DVS-13: .SS uses LABELS_FONT only below one hour.
-    function durationParts(milliseconds, padLeadingMinutes) {
-        var text=duration(milliseconds,padLeadingMinutes);
-        if(text==null) { return [text,""]; }
-        if(text.find(".")==null) { return [text,""]; }
-        var primaryLength=text.length()-3;
-        return [text.substring(0,primaryLength),text.substring(primaryLength,text.length())];
+        var minutes = ((seconds % 3600) / 60).toNumber();
+        var primary = hours > 0 ? hours.toString() + ":" + minutes.format("%02d") : minutes.toString();
+        return [primary,"." + (seconds % 60).toNumber().format("%02d")];
     }
     function clock(hour, minute, is24Hour) {
         if (!Numeric.finite(hour) || !Numeric.finite(minute) || hour<0 || hour>23 || minute<0 || minute>59 ||

@@ -74,7 +74,7 @@ def validate_ownership(root=ROOT):
         elif field['id'] in {'grade','temperature'}:
             assert attrs.get('PRECISION') == 1, ('Fixed precision drift', key)
         else:
-            precision_rule={'float':'magnitude-based','duration':'1 second below 1 h; 1 minute from 1 h','clock':'1 minute','text':'not applicable'}[field['format']]
+            precision_rule={'float':'magnitude-based','duration':'1 second','clock':'1 minute','text':'not applicable'}[field['format']]
             assert attrs.get('PRECISION_RULE') == precision_rule, ('Precision rule drift', key)
         assert (attrs['LABEL_AND_UNIT'] or None) == field.get('header_with_units'), ('Field header drift', key)
         assert not re.search(r'^(Field code|Label text|Unit text|Header text with units|Precision):', description, re.M), ('Metadata duplicated in description', key)

@@ -204,22 +204,22 @@
     {
       "field": "activity_timer",
       "requirement": "DVS-30",
-      "precision": "1 second below 1 hour; 1 minute at 1 hour and above under DVS-13",
+      "precision": "1 second under DVS-13",
       "normal_range": {
         "milliseconds": [
           0,
-          359999000
+          35999000
         ]
       }
     },
     {
       "field": "elapsed_time",
       "requirement": "DVS-31",
-      "precision": "1 second below 1 hour; 1 minute at 1 hour and above under DVS-13",
+      "precision": "1 second under DVS-13",
       "normal_range": {
         "milliseconds": [
           0,
-          359999000
+          35999000
         ]
       }
     },
@@ -337,11 +337,11 @@
     {
       "field": "lap_time",
       "requirement": "FUNC-4",
-      "precision": "1 second below 1 hour; 1 minute at 1 hour and above under DVS-13",
+      "precision": "1 second under DVS-13",
       "normal_range": {
         "milliseconds": [
           0,
-          359999000
+          35999000
         ]
       }
     },

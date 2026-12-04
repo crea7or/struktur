@@ -19,9 +19,9 @@ function proportionalCaptionFit(logger) {
     Test.assertEqual(0,settings.enlarged);
     // Real production draw path, all APP-20 combinations represented by these
     // nine profiles, both alignments, and complete durations or explicit overflow.
-    var durationInputs=[35999000,36000000,86400000,360000000];
-    var mainTexts=["9:59","10:00","24:00","100:00"];
-    var secondaryTexts=[".59","","",""];
+    var durationInputs=[59999,60000,35999000,36000000,86400000,360000000];
+    var mainTexts=["59","1","9:59","10:00","24:00","100:00"];
+    var secondaryTexts=["",".00",".59",".00",".00",".00"];
     for(var big=0;big<=2;big+=1) {
         for(var align=0;align<=1;align+=1) {
             for(var durationCase=0;durationCase<durationInputs.size();durationCase+=1) {
@@ -35,7 +35,7 @@ function proportionalCaptionFit(logger) {
                 durationRenderer.draw(dc,snapshot,durationSettings);
                 Test.assertEqual(mainTexts[durationCase],snapshot[:values][0][ValueRecord.TEXT]);
                 Test.assertEqual(Grid.capacity(DeviceProfile.DESIGN_ROWS,big),dc.mainCount+dc.overflowCount);
-                Test.assertEqual(durationCase==0?dc.mainCount:0,dc.secondaryCount);
+                Test.assertEqual(durationCase==0?0:dc.mainCount,dc.secondaryCount);
             }
         }
     }
