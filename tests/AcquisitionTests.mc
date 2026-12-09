@@ -399,7 +399,7 @@ function verifyNativePowerZoneMetadata() {
         Test.assertEqual("380",snapshot[:values][0][ValueRecord.TEXT]);
         Test.assert(snapshot[:values][1][ValueRecord.TEXT]==null);
         Test.assertEqual("light_gray",snapshot[:values][0][ValueRecord.BAND]);
-        Test.assertEqual("light_gray",snapshot[:values][1][ValueRecord.BAND]);
+        Test.assert(snapshot[:values][1][ValueRecord.BAND]==null);
     }
     engine.nativePower=[0,150,200,250,300,350,400,2000];engine.metadata();
     snapshot=engine.compute({"current_power"=>380},settings);
@@ -495,7 +495,7 @@ function acquisitionToSnapshot(logger) {
     raw["temperature"]=cache.value(1361,361000);
     snap=e.prepareWithPreferences(raw,s,true,new PresentationDevice(true,true,false),new PresentationClock());
     Test.assert(snap[:values][4][ValueRecord.TEXT]==null);
-    Test.assertEqual("light_gray",snap[:values][4][ValueRecord.BAND]);
+    Test.assert(snap[:values][4][ValueRecord.BAND]==null);
     info.timerState=Activity.TIMER_STATE_PAUSED;
     raw=acquisition.read(info,{}); Test.assert(raw["grade"]==null);
     Test.assertEqual(1,raw["completed_laps"]);

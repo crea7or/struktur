@@ -369,7 +369,7 @@ class ColoredFieldScenario {
         raw={};raw[id]=10;
         engine=new SnapshotEngine();device=new PresentationDevice(false,true,night==1);clock=new PresentationClock();
         snapshot=engine.prepareWithPreferences(raw,settings,true,device,clock);
-        var colors=["green","yellow","cyan","white","blue","orange","red","dark_red","black","magenta","dark_magenta"];
+        var colors=["green","yellow","cyan","white","blue","orange","red","dark_red","black","magenta","dark_magenta","dark_green"];
         if(field>0) { fixtureBand(snapshot,0,colors[(field+night+align+inverse+hideUnits)%colors.size()]); }
     }
     function run() {
@@ -384,8 +384,7 @@ class ColoredFieldScenario {
         for(var state=0;state<2;state+=1) {
             properties["a1_bg"]=state==1;properties["a1_bg"]=state==1?1:0;settings.apply(properties);
             snapshot=engine.prepareWithPreferences(state==1?{}:raw,settings,true,device,clock);
-            if(state==0) { Test.assert(snapshot[:values][0][ValueRecord.BAND]==null); }
-            else { Test.assertEqual((night==1)!=(big>0 && inverse==1)?"dark_gray":"light_gray",snapshot[:values][0][ValueRecord.BAND]); }
+            Test.assert(snapshot[:values][0][ValueRecord.BAND]==null);
             Test.assert(snapshot[:values][0][ValueRecord.ANGLE]==null);
             renderer.prepare(snapshot);
             dc=new PresentationDrawDc(dc.getWidth(),dc.getHeight());
@@ -393,8 +392,8 @@ class ColoredFieldScenario {
             if(renderer.needsLayout()) { renderer.layout(dc,settings); }
             renderer.draw(dc,snapshot,settings);
             verifyDrawRecords(dc,renderer,snapshot,cells,night,inverse,align);
-            Test.assertEqual(state==0?0:haloDraws()-1,dc.records[0][:halos].size());
-            Test.assertEqual(state==0?1:2,dc.records[0][:rectangles].size());
+            Test.assertEqual(0,dc.records[0][:halos].size());
+            Test.assertEqual(1,dc.records[0][:rectangles].size());
         }
     }
 }
@@ -450,7 +449,7 @@ function verifyNeutralLabelBands() {
         Test.assertEqual(expectedCustom,Effects.hasCustomBackground(Catalog.IDS[index]));
         settings.apply({"a1"=>Catalog.IDS[index],"a1_bg"=>1});
         var missing=engine.prepareWithPreferences({},settings,false,new PresentationDevice(false,true,false),null)[:values][0];
-        Test.assertEqual("light_gray",missing[ValueRecord.BAND]);Test.assert(missing[ValueRecord.ANGLE]==null);
+        Test.assert(missing[ValueRecord.BAND]==null && missing[ValueRecord.ANGLE]==null);
     }
     settings.apply({"a1"=>"unknown_field","a1_bg"=>1});
     Test.assert(engine.initial(settings)[:values][0][ValueRecord.BAND]==null);
@@ -483,7 +482,7 @@ class CustomBackgroundScenario {
         Test.assert(snapshot[:values][1][ValueRecord.BAND]==null);
     }
     function run() {
-        raw={};sample();Test.assertEqual(gray,snapshot[:values][0][ValueRecord.BAND]);Test.assert(snapshot[:values][0][ValueRecord.ANGLE]==null);
+        raw={};sample();Test.assert(snapshot[:values][0][ValueRecord.BAND]==null && snapshot[:values][0][ValueRecord.ANGLE]==null);
         raw[id]=value;sample();Test.assertEqual(color,snapshot[:values][0][ValueRecord.BAND]);
         Test.assertEqual(index==0?"6.8":(index==1?"5.0":(index<5?"160":"250")),snapshot[:values][0][ValueRecord.TEXT]);
         if(index==0) { Test.assertEqual(13.6,snapshot[:values][0][ValueRecord.ANGLE]); }
@@ -492,6 +491,11 @@ class CustomBackgroundScenario {
         if(index==0) { Test.assertEqual("green",snapshot[:values][0][ValueRecord.BAND]);Test.assertEqual(0.0,snapshot[:values][0][ValueRecord.ANGLE]); }
         else if(index==1) { Test.assertEqual("cyan",snapshot[:values][0][ValueRecord.BAND]); }
         else { Test.assertEqual(index<5?gray:"blue",snapshot[:values][0][ValueRecord.BAND]); }
+        if(index==0) {
+            raw[id]=-3;sample();
+            Test.assertEqual("dark_green",snapshot[:values][0][ValueRecord.BAND]);
+            Test.assertEqual(-6.0,snapshot[:values][0][ValueRecord.ANGLE]);
+        }
         raw[id]=value;
         if(index>=2) {
             engine._hrZones=null;engine._powerZones=null;sample();
@@ -501,7 +505,7 @@ class CustomBackgroundScenario {
         sample();Test.assertEqual(color,snapshot[:values][0][ValueRecord.BAND]);
         props["a1_bg"]=0;settings.apply(props);sample();Test.assert(snapshot[:values][0][ValueRecord.BAND]==null);
         props["a1_bg"]=1;settings.apply(props);sample();Test.assertEqual(color,snapshot[:values][0][ValueRecord.BAND]);
-        raw={};sample();Test.assertEqual(gray,snapshot[:values][0][ValueRecord.BAND]);Test.assert(snapshot[:values][0][ValueRecord.ANGLE]==null);
+        raw={};sample();Test.assert(snapshot[:values][0][ValueRecord.BAND]==null && snapshot[:values][0][ValueRecord.ANGLE]==null);
     }
 }
 
@@ -523,16 +527,18 @@ class NeutralBandScenario {
         gray=(night==1)!=(big>0 && inverse==1)?"dark_gray":"light_gray";
     }
     function run() {
-        for(var state=0;state<6;state+=1) {
-            props["a1"]=state>=3?(state==5?"lap_speed":"grade"):"current_speed";
-            props["a1_bg"]=state!=2;props["a1_bg"]=state==2?0:(state==4?2:1);
+        for(var state=0;state<7;state+=1) {
+            props["a1"]=state>=3?(state==6?"lap_speed":"grade"):"current_speed";
+            props["a1_bg"]=state==2?0:(state>=3 && state<=5?2:1);
             settings.apply(props);
             raw=state==1 || state==3?{}:{"current_speed"=>1,"grade"=>1,"lap_speed"=>1};
+            if(state==5) { raw["grade"]="invalid"; }
             snapshot=engine.prepareWithPreferences(raw,settings,true,new PresentationDevice(false,true,night==1),new PresentationClock());
-            if(state==0 || state==1 || state==3 || state==5) { Test.assertEqual(gray,snapshot[:values][0][ValueRecord.BAND]); }
-            if(state==2) { Test.assert(snapshot[:values][0][ValueRecord.BAND]==null); }
+            if(state==0 || state==6) { Test.assertEqual(gray,snapshot[:values][0][ValueRecord.BAND]); }
+            if(state==1 || state==2 || state==3 || state==5) { Test.assert(snapshot[:values][0][ValueRecord.BAND]==null); }
             Test.assert(snapshot[:values][1][ValueRecord.BAND]==null);
-            Test.assertEqual(night==1?"dark_gray":"light_gray",snapshot[:values][9][ValueRecord.BAND]);
+            if(state==1 || state==3) { Test.assert(snapshot[:values][9][ValueRecord.BAND]==null); }
+            else { Test.assertEqual(night==1?"dark_gray":"light_gray",snapshot[:values][9][ValueRecord.BAND]); }
             dc=new PresentationDrawDc(profileDrawWidth(),profileDrawHeight());
             for(var n=0;n<snapshot[:values].size();n+=1) { dc.paintEffects.add(snapshot[:values][n][ValueRecord.BAND]!=null || snapshot[:values][n][ValueRecord.ANGLE]!=null); }
             renderer.prepare(snapshot);
@@ -543,7 +549,7 @@ class NeutralBandScenario {
             cells=Grid.plan(dc.getWidth(),dc.getHeight(),DeviceProfile.DESIGN_ROWS,big);
             Test.assertEqual(cells.size(),renderer._runs.size());
             verifyDrawRecords(dc,renderer,snapshot,cells,night,inverse,(big+inverse)%2);
-            if(state==0 || state==1 || state==3 || state==5) {
+            if(state==0 || state==6) {
                 Test.assertEqual("dark_gray".equals(gray)?0x333333:0xCCCCCC,dc.records[0][:fills][1]);
             }
         }

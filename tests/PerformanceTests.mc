@@ -100,9 +100,9 @@ class RendererCacheScenario {
         props["a_theme"]=2;settings.apply(props);sample();
         Test.assertEqual(fits,renderer.fitCount);Test.assertEqual(geometry,renderer.geometryBuilds);Test.assertEqual(polygons,renderer.polygonBuilds);
         Test.assert(renderer.packetBuilds>packets);
-        raw["grade"]=null;sample();Test.assertEqual("dark_gray",snapshot[:values][1][ValueRecord.BAND]);
+        raw["grade"]=null;sample();Test.assert(snapshot[:values][1][ValueRecord.BAND]==null);
         Test.assertEqual(0,renderer._runs[1].labelBand);Test.assert(renderer._polygons[1]==null);
-        Test.assertEqual(0x333333,renderer._packets[1].background);
+        Test.assert(!renderer._packets[1].fillBase && !renderer._packets[1].labelEffect);
         for(var i=0;i<snapshot[:values].size();i+=1) { dc.paintEffects.add(snapshot[:values][i][ValueRecord.BAND]!=null);dc.wholeEffects.add(snapshot[:values][i][ValueRecord.COVERAGE]==2); }
         fits=renderer.fitCount;geometry=renderer.geometryBuilds;packets=renderer.packetBuilds;
         renderer.locked=true;renderer.draw(dc,snapshot,settings);renderer.locked=false;

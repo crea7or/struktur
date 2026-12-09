@@ -92,8 +92,8 @@
       "requirement_revisions": {
         "DVS-29": 187,
         "DVS-34": 187,
-        "DVS-53": 9,
-        "DVS-55": 7,
+        "DVS-53": 22,
+        "DVS-55": 16,
         "FR-16454": 8
       },
       "definition": "Purpose: Grade and temperature effect boundaries.\n\nRequirement references: [[DVS-29]], [[DVS-34]].\n\nProcedure and expected results: Assert the literal grade/temperature boundary arrays and expected band names in exactEffectBands, including fractional boundaries, negative values and null. Check horizon clamping to +/-45 degrees. Verify [[DVS-42]] upper-inclusive boundaries using displayed whole-number values, invalid/outside metadata, and [[DVS-45]] exact RGB mapping. Update the production-policy fixtures before execution; historical helper-only runs do not cover this addition.\n\nExecutable source: `tests/CoreTests.mc`; fixture `exactEffectBands`.\n\nEvidence follows [[SPEC-162]]; this focused definition is not a full product qualification. Historical executions retain their original scope.\n",
@@ -314,7 +314,7 @@
         "SPEC-249",
         "SPEC-253"
       ],
-      "procedure": "Suite: Core. Executable: tests/PresentationTests.mc, normalPresentationDrawAndAlignment. Execution evidence is separate.\nRun the production normal-layout scenarios across all native enlargement counts, both alignments and Day/Night. Assert complete headers/values, centered value bounds, shared header reservation, cell clipping and no overflow/compact substitution in guaranteed contexts.\nCheck the catalogue-wide minimum safe header-band formula against all header variants and retain one cached height through assignment, unit, theme and inversion changes. Check full-width regular/enlarged Label fills, ordinary value regions, semantic/neutral colors, white-temperature contrast, glyph halos and clean transitions between None/Label/Whole cell. Slope Whole cell retains its clipped ground and ordinary sky. Verify numeric families use their own valid color sources; invalid sources recover through neutral coverage without losing independent values.\nExercise both banks and independent duplicate/hidden slots. Include Team's fixed header, wrapped user value and native-font fit scenarios. Coverage changes preserve geometry and unchanged fits as asserted by the executable.\nExact grid-selector patterns, exhaustive normal-range endpoints, clock/duration capacity and complete callback/cache-query instrumentation are covered by their dedicated Test definitions. This test does not claim those named cases from its own PASS result. No Memory/Placement or physical qualification is implied.\n\nSeparate build prerequisite: tools/test_settings_layout.py verifies [[SPEC-210]]/[[SPEC-669]] with all current properties exactly once and in catalogue order directly on the main settings page; reject nested/empty groups, missing or duplicate controls and changed order. Report this host check separately from the named drawing test. Mobile Save/reopen persistence still requires phone verification; a simulator drawing PASS is not evidence of the phone's Save UI.\n\nFor [[FR-16445]] and [[PERF-11]], distinguish three base font roles from API 4+ outline companions. Verify the final outline-plus-foreground image matches legacy shifted rendering. API 4+ ignores stored halo=false; API 3 honors it without moving text. Unknown unpainted slots must not request outlines. Resource counters here verify selection only, without runtime memory sampling.",
+      "procedure": "Suite: Core. Executable: tests/PresentationTests.mc, normalPresentationDrawAndAlignment. Execution evidence is separate.\nRun the production normal-layout scenarios across all native enlargement counts, both alignments and Day/Night. Assert complete headers/values, centered value bounds, shared header reservation, cell clipping and no overflow/compact substitution in guaranteed contexts.\nCheck the catalogue-wide minimum safe header-band formula against all header variants and retain one cached height through assignment, unit, theme and inversion changes. Check full-width regular/enlarged Label fills, ordinary value regions, semantic/neutral colors, white-temperature contrast, glyph halos and clean transitions between None/Label/Whole cell. Slope Whole cell retains its clipped ground and ordinary sky. Verify numeric families use their own valid color sources; a missing or invalid color source may use neutral coverage only with an independently valid value. An unavailable display value must suppress label and whole-cell fill and any grade horizon; assert recovery on the next valid value.\nExercise both banks and independent duplicate/hidden slots. Include Team's fixed header, wrapped user value and native-font fit scenarios. Coverage changes preserve geometry and unchanged fits as asserted by the executable.\nExact grid-selector patterns, exhaustive normal-range endpoints, clock/duration capacity and complete callback/cache-query instrumentation are covered by their dedicated Test definitions. This test does not claim those named cases from its own PASS result. No Memory/Placement or physical qualification is implied.\n\nSeparate build prerequisite: tools/test_settings_layout.py verifies [[SPEC-210]]/[[SPEC-669]] with all current properties exactly once and in catalogue order directly on the main settings page; reject nested/empty groups, missing or duplicate controls and changed order. Report this host check separately from the named drawing test. Mobile Save/reopen persistence still requires phone verification; a simulator drawing PASS is not evidence of the phone's Save UI.\n\nFor [[FR-16445]] and [[PERF-11]], distinguish three base font roles from API 4+ outline companions. Verify the final outline-plus-foreground image matches legacy shifted rendering. API 4+ ignores stored halo=false; API 3 honors it without moving text. Unknown unpainted slots must not request outlines. Resource counters here verify selection only, without runtime memory sampling.",
       "requirement_revisions": {
         "APP-21": 108,
         "APP-24": 92,
@@ -364,12 +364,12 @@
         "HFE-2": 8,
         "PERF-11": 8,
         "SPEC-157": 80,
-        "SPEC-249": 27,
+        "SPEC-249": 57,
         "SPEC-253": 69
       },
-      "definition": "Suite: Core. Executable: tests/PresentationTests.mc, normalPresentationDrawAndAlignment. Execution evidence is separate.\nRun the production normal-layout scenarios across all native enlargement counts, both alignments and Day/Night. Assert complete headers/values, centered value bounds, shared header reservation, cell clipping and no overflow/compact substitution in guaranteed contexts.\nCheck the catalogue-wide minimum safe header-band formula against all header variants and retain one cached height through assignment, unit, theme and inversion changes. Check full-width regular/enlarged Label fills, ordinary value regions, semantic/neutral colors, white-temperature contrast, glyph halos and clean transitions between None/Label/Whole cell. Slope Whole cell retains its clipped ground and ordinary sky. Verify numeric families use their own valid color sources; invalid sources recover through neutral coverage without losing independent values.\nExercise both banks and independent duplicate/hidden slots. Include Team's fixed header, wrapped user value and native-font fit scenarios. Coverage changes preserve geometry and unchanged fits as asserted by the executable.\nExact grid-selector patterns, exhaustive normal-range endpoints, clock/duration capacity and complete callback/cache-query instrumentation are covered by their dedicated Test definitions. This test does not claim those named cases from its own PASS result. No Memory/Placement or physical qualification is implied.\n\nSeparate build prerequisite: tools/test_settings_layout.py verifies [[SPEC-210]]/[[SPEC-669]] with all current properties exactly once and in catalogue order directly on the main settings page; reject nested/empty groups, missing or duplicate controls and changed order. Report this host check separately from the named drawing test. Mobile Save/reopen persistence still requires phone verification; a simulator drawing PASS is not evidence of the phone's Save UI.\n\nFor [[FR-16445]] and [[PERF-11]], distinguish three base font roles from API 4+ outline companions. Verify the final outline-plus-foreground image matches legacy shifted rendering. API 4+ ignores stored halo=false; API 3 honors it without moving text. Unknown unpainted slots must not request outlines. Resource counters here verify selection only, without runtime memory sampling.",
+      "definition": "Suite: Core. Executable: tests/PresentationTests.mc, normalPresentationDrawAndAlignment. Execution evidence is separate.\nRun the production normal-layout scenarios across all native enlargement counts, both alignments and Day/Night. Assert complete headers/values, centered value bounds, shared header reservation, cell clipping and no overflow/compact substitution in guaranteed contexts.\nCheck the catalogue-wide minimum safe header-band formula against all header variants and retain one cached height through assignment, unit, theme and inversion changes. Check full-width regular/enlarged Label fills, ordinary value regions, semantic/neutral colors, white-temperature contrast, glyph halos and clean transitions between None/Label/Whole cell. Slope Whole cell retains its clipped ground and ordinary sky. Verify numeric families use their own valid color sources; a missing or invalid color source may use neutral coverage only with an independently valid value. An unavailable display value must suppress label and whole-cell fill and any grade horizon; assert recovery on the next valid value.\nExercise both banks and independent duplicate/hidden slots. Include Team's fixed header, wrapped user value and native-font fit scenarios. Coverage changes preserve geometry and unchanged fits as asserted by the executable.\nExact grid-selector patterns, exhaustive normal-range endpoints, clock/duration capacity and complete callback/cache-query instrumentation are covered by their dedicated Test definitions. This test does not claim those named cases from its own PASS result. No Memory/Placement or physical qualification is implied.\n\nSeparate build prerequisite: tools/test_settings_layout.py verifies [[SPEC-210]]/[[SPEC-669]] with all current properties exactly once and in catalogue order directly on the main settings page; reject nested/empty groups, missing or duplicate controls and changed order. Report this host check separately from the named drawing test. Mobile Save/reopen persistence still requires phone verification; a simulator drawing PASS is not evidence of the phone's Save UI.\n\nFor [[FR-16445]] and [[PERF-11]], distinguish three base font roles from API 4+ outline companions. Verify the final outline-plus-foreground image matches legacy shifted rendering. API 4+ ignores stored halo=false; API 3 honors it without moving text. Unknown unpainted slots must not request outlines. Resource counters here verify selection only, without runtime memory sampling.",
       "stable_id": "TUI-1",
-      "revision": 111,
+      "revision": 115,
       "status": "draft",
       "additional_sources": [
         "tests/NormalRangeTests.mc",
@@ -919,7 +919,7 @@
         "APP-26": 121,
         "APP-36": 88,
         "DVS-29": 187,
-        "DVS-53": 9,
+        "DVS-53": 22,
         "DVS-6": 117
       },
       "suite_stable_id": "TRGR-1"
@@ -1728,7 +1728,7 @@
       ],
       "requirement_revisions": {
         "DVS-51": 82,
-        "SPEC-249": 27
+        "SPEC-249": 57
       },
       "stable_id": "SPEC-273"
     },
@@ -2256,7 +2256,7 @@
       ],
       "requirement_revisions": {
         "DVS-45": 47,
-        "SPEC-246": 28
+        "SPEC-246": 58
       },
       "stable_id": "SPEC-279"
     },
@@ -2318,7 +2318,7 @@
         "SPEC-249"
       ],
       "requirement_revisions": {
-        "SPEC-249": 27
+        "SPEC-249": 57
       },
       "stable_id": "SPEC-282"
     },
@@ -2363,7 +2363,7 @@
       "requirement_revisions": {
         "DVS-42": 66,
         "FR-16465": 7,
-        "SPEC-246": 28,
+        "SPEC-246": 58,
         "SPEC-663": 13
       },
       "stable_id": "SPEC-284"
@@ -2864,7 +2864,7 @@
       "requirement_revisions": {
         "DVS-20": 69,
         "DVS-24": 69,
-        "SPEC-246": 28,
+        "SPEC-246": 58,
         "SPEC-248": 62,
         "SPEC-253": 69,
         "SPEC-663": 13,

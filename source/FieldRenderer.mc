@@ -448,6 +448,7 @@ class FieldRenderer {
         if("magenta".equals(name)) { return 0xFF00FF; }
         if("light_gray".equals(name)) { return 0xCCCCCC; } if("dark_gray".equals(name)) { return 0x333333; }
         if("blue".equals(name)) { return Graphics.COLOR_BLUE; } if("green".equals(name)) { return Graphics.COLOR_GREEN; }
+        if("dark_green".equals(name)) { return Graphics.COLOR_DK_GREEN; }
         if("yellow".equals(name)) { return Graphics.COLOR_YELLOW; } if("orange".equals(name)) { return Graphics.COLOR_ORANGE; }
         if("red".equals(name)) { return Graphics.COLOR_RED; } if("dark_red".equals(name)) { return Graphics.COLOR_DK_RED; }
         if("cyan".equals(name)) { return 0x00FFFF; } if("white".equals(name)) { return Graphics.COLOR_WHITE; }

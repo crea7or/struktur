@@ -80,8 +80,8 @@ function threeConsecutiveSamples(logger) {
 
 (:test)
 function exactEffectBands(logger) {
-    var grades=[-5,0,0.01,2,2.01,5,5.01,8,8.01,15,15.01,20,20.01];
-    var bands=["green","green","blue","blue","yellow","yellow","orange","orange","red","red","dark_red","dark_red","black"];
+    var grades=[-5,-3,-2.99,0,0.01,3,3.01,6,6.01,9,9.01,15,15.01,20,20.01];
+    var bands=["dark_green","dark_green","green","green","blue","blue","yellow","yellow","orange","orange","red","red","dark_red","dark_red","black"];
     for(var i=0;i<grades.size();i+=1) { Test.assertEqual(bands[i],Effects.gradeBand(grades[i])); }
     var temperatures=[-10.01,-10,-9.5,0,0.1,10,10.1,20,20.1,30,30.1];
     var tempBands=["blue","blue","cyan","cyan","white","white","green","green","yellow","yellow","red"];
@@ -198,9 +198,9 @@ function requestedFieldPrecision(logger) {
         Test.assertEqual("22.4",statute[:values][0][ValueRecord.TEXT]);
     }
     settings.apply({"a1"=>"grade","a1_bg"=>2,"a2"=>"elevation","a3"=>"total_ascent","a4"=>"total_descent"});
-    var value=engine.prepareWithPreferences({"grade"=>2.01,"elevation"=>1785.6,"total_ascent"=>100.6,"total_descent"=>42.4},settings,true,new PresentationDevice(false,true,false),new PresentationClock());
-    Test.assertEqual("2.0",value[:values][0][ValueRecord.TEXT]);
-    Test.assertEqual("yellow",value[:values][0][ValueRecord.BAND]); // canonical effect input remains 2.01
+    var value=engine.prepareWithPreferences({"grade"=>3.01,"elevation"=>1785.6,"total_ascent"=>100.6,"total_descent"=>42.4},settings,true,new PresentationDevice(false,true,false),new PresentationClock());
+    Test.assertEqual("3.0",value[:values][0][ValueRecord.TEXT]);
+    Test.assertEqual("yellow",value[:values][0][ValueRecord.BAND]); // canonical effect input remains 3.01
     Test.assertEqual("1786",value[:values][1][ValueRecord.TEXT]);
     Test.assertEqual("101",value[:values][2][ValueRecord.TEXT]);Test.assertEqual("42",value[:values][3][ValueRecord.TEXT]);
     var imperial=engine.prepareWithPreferences({"elevation"=>1000},settings,true,new PresentationDevice(true,true,false),new PresentationClock());

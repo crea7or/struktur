@@ -1,6 +1,6 @@
 # Struktur — current requirements snapshot
 
-Working specification updated: **4 December 2026**. This specification preserves current review states. Test definitions are separate from execution results.
+Working specification updated: **10 December 2026**. This specification preserves current review states. Test definitions are separate from execution results.
 
 Field identity, labels, units, header templates and precision are stored as typed attributes. Conditional precision uses PRECISION_RULE rather than numeric PRECISION.
 
@@ -839,7 +839,7 @@ Zero is valid. Missing, negative, and non-finite readings have no zone.
 <a id="spec-246"></a>
 ## SPEC-246 — Use seven explicit training colors
 
-Type: requirement | State: approved | Revision: 28
+Type: requirement | State: draft | Revision: 58
 
 The app must use these training-zone colors:
 
@@ -854,7 +854,7 @@ The app must use these training-zone colors:
 | 7 and above | Dark magenta | #AA00AA |
 
 The app must keep the actual numeric zone index. Heart rate and cadence keep five-zone domains.
-The app must use neutral coverage for unsupported or out-of-domain metadata. Themes and enlargement must not change semantic RGB colors.
+For unsupported or out-of-domain metadata, the app must use neutral coverage only for independently valid display values under [SPEC-249](#spec-249). Themes and enlargement must not change semantic RGB colors.
 The app must use [APP-36](#app-36) for text contrast, including white text over dark magenta.
 
 <a id="spec-244"></a>
@@ -4172,7 +4172,7 @@ The app must not truncate text, substitute glyphs, add custom atlases, or scale 
 <a id="dvs-55"></a>
 ## DVS-55 — Select temperature background colors with explicit band boundaries
 
-Type: requirement | State: approved | Revision: 7
+Type: requirement | State: draft | Revision: 16
 
 The app must select the temperature color from the unrounded Celsius value:
 
@@ -4185,7 +4185,7 @@ The app must select the temperature color from the unrounded Celsius value:
 | 20 C < t <= 30 C | Yellow |
 | t > 30 C | Red |
 
-For rejected or expired input, the app must use the selected neutral coverage. The app must not add hysteresis.
+For rejected or expired input, the app must suppress optional coverage under [SPEC-249](#spec-249). The app must not add hysteresis.
 
 <a id="dvs-54"></a>
 ## DVS-54 — Schedule background temperature reads at the permitted interval
@@ -4198,21 +4198,22 @@ The app must read temperature once per event.
 <a id="dvs-53"></a>
 ## DVS-53 — Select grade background colors with explicit band boundaries
 
-Type: requirement | State: approved | Revision: 9
+Type: requirement | State: draft | Revision: 22
 
 The app must select the grade color from the unrounded canonical grade:
 
 | Grade g | Color |
 | --- | --- |
-| g <= 0% | Green |
-| 0% < g <= 2% | Blue |
-| 2% < g <= 5% | Yellow |
-| 5% < g <= 8% | Orange |
-| 8% < g <= 15% | Red |
+| g <= -3% | Dark Green |
+| -3% < g <= 0% | Green |
+| 0% < g <= 3% | Blue |
+| 3% < g <= 6% | Yellow |
+| 6% < g <= 9% | Orange |
+| 9% < g <= 15% | Red |
 | 15% < g <= 20% | Dark red |
 | g > 20% | Black |
 
-In Label mode, the app must apply this color only to the header. For unavailable grade, the app must use the selected neutral coverage.
+In Label mode, the app must apply this color only to the header. For unavailable grade, the app must paint neither the label fill nor the horizon, under [SPEC-249](#spec-249).
 
 <a id="dvs-52"></a>
 ## DVS-52 — Calculate a grade estimate by linear regression
@@ -4398,9 +4399,9 @@ Physical unit settings do not affect this field. User-entered line-break charact
 <a id="spec-249"></a>
 ## SPEC-249 — Fall back without discarding a valid metric
 
-Type: requirement | State: approved | Revision: 27
+Type: requirement | State: draft | Revision: 57
 
-For a known field with coverage enabled, the app must use its valid semantic color.
+For a known field with a valid display value and coverage enabled, the app must use its valid semantic color. If the value itself is unavailable, invalid, not yet received, or empty Team text, the app must suppress all optional coverage, preserving the ordinary themed background and existing unavailable or empty presentation. A valid value that exceeds the display fit limit is not an unavailable value. Saved coverage must remain unchanged and resume on the next valid snapshot.
 If not, the app must use #CCCCCC in effective Day mode or #333333 in effective Night mode, including inversion.
 Invalid, expired, unsupported, or unqualified color sources must not hide independently valid values.
 The app must restore semantic coloring on the next valid snapshot.
@@ -5085,11 +5086,11 @@ Regression: Through real StrukturField activity processing and app temperature-c
 <a id="tui-1"></a>
 ## TUI-1 — Production drawing alignment and palettes
 
-Type: test | State: draft | Revision: 111
+Type: test | State: draft | Revision: 115
 
 Suite: Core. Executable: tests/PresentationTests.mc, normalPresentationDrawAndAlignment. Execution evidence is separate.
 Run the production normal-layout scenarios across all native enlargement counts, both alignments and Day/Night. Assert complete headers/values, centered value bounds, shared header reservation, cell clipping and no overflow/compact substitution in guaranteed contexts.
-Check the catalogue-wide minimum safe header-band formula against all header variants and retain one cached height through assignment, unit, theme and inversion changes. Check full-width regular/enlarged Label fills, ordinary value regions, semantic/neutral colors, white-temperature contrast, glyph halos and clean transitions between None/Label/Whole cell. Slope Whole cell retains its clipped ground and ordinary sky. Verify numeric families use their own valid color sources; invalid sources recover through neutral coverage without losing independent values.
+Check the catalogue-wide minimum safe header-band formula against all header variants and retain one cached height through assignment, unit, theme and inversion changes. Check full-width regular/enlarged Label fills, ordinary value regions, semantic/neutral colors, white-temperature contrast, glyph halos and clean transitions between None/Label/Whole cell. Slope Whole cell retains its clipped ground and ordinary sky. Verify numeric families use their own valid color sources; a missing or invalid color source may use neutral coverage only with an independently valid value. An unavailable display value must suppress label and whole-cell fill and any grade horizon; assert recovery on the next valid value.
 Exercise both banks and independent duplicate/hidden slots. Include Team's fixed header, wrapped user value and native-font fit scenarios. Coverage changes preserve geometry and unchanged fits as asserted by the executable.
 Exact grid-selector patterns, exhaustive normal-range endpoints, clock/duration capacity and complete callback/cache-query instrumentation are covered by their dedicated Test definitions. This test does not claim those named cases from its own PASS result. No Memory/Placement or physical qualification is implied.
 
@@ -5409,11 +5410,11 @@ After native layout, exercise onTimerLap2 itself with mixed Team/metric banks, 0
 <a id="spec-284"></a>
 ## SPEC-284 — Verify native power-zone mapping
 
-Type: test | State: draft | Revision: 20
+Type: test | State: draft | Revision: 24
 
 Suite: Core. Requirements: [DVS-42](#dvs-42), [SPEC-246](#spec-246).
 
-For zones 1..5 assert the specified colors; zone 6 uses magenta #FF00FF and zones 7 and 10 use dark magenta #AA00AA while numeric zones remain unchanged. Cover every power metric, power-zone and Power-bound Team, both themes/inversion and Label/Whole cell; None suppresses fill. Unknown metadata and invalid/out-of-range readings use neutral fallback. Include production metadata loading, invalid-profile clearing and valid-profile recovery through approvedZoneSnapshot in tests/AcquisitionTests.mc.
+For zones 1..5 assert the specified colors; zone 6 uses magenta #FF00FF and zones 7 and 10 use dark magenta #AA00AA while numeric zones remain unchanged. Cover every power metric, power-zone and Power-bound Team, both themes/inversion and Label/Whole cell; None suppresses fill. Unknown metadata can result in neutral fallback for an independently valid value, but an unavailable zone value has no optional fill. Include production metadata loading, invalid-profile clearing and valid-profile recovery through approvedZoneSnapshot in tests/AcquisitionTests.mc.
 
 Synthetic fixtures do not confirm the native device layout. Execution evidence is separate.
 
@@ -6381,11 +6382,11 @@ Compare cell commands/pixels before/after effects for zero/one/two enlarged layo
 <a id="spec-273"></a>
 ## SPEC-273 — Verify enlarged neutral fallback
 
-Type: test | State: approved | Revision: 7
+Type: test | State: draft | Revision: 9
 
 Suite: Core. Executable regression: tests/PresentationTests.mc, normalPresentationDrawAndAlignment with EnlargedLabelScenario. Execution evidence is recorded separately.
 
-Exercise no custom source, missing/invalid/unsupported/expired/unqualified sources and recovery, including valid zero. Verify both gray shades, each mode, both sets and inversion without hiding valid values.
+Exercise no custom source, missing/invalid/unsupported/expired/unqualified sources and recovery, including valid zero. Verify both gray shades for valid values without semantic color, each mode, both sets and inversion. An unavailable display value uses ordinary colors without optional fill, and the saved coverage resumes on recovery.
 
 **Relations**
 

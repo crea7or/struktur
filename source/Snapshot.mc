@@ -215,7 +215,9 @@ class SnapshotEngine {
             formatBuilds+=1;
             }
             var band=null; var angle=null;
-            if(settings.effects[i] && value!=null && d[SnapshotDescriptor.EFFECT]!=0) {
+            // SPEC-249: only a present display value can request an optional fill.
+            var showEffect=settings.effects[i] && text!=null && text.length()>0;
+            if(showEffect && value!=null && d[SnapshotDescriptor.EFFECT]!=0) {
                 d[SnapshotDescriptor.EFFECTINPUT]=d[SnapshotDescriptor.STYLE]==6?rawValue(raw,d[SnapshotDescriptor.ZONECHANNEL]==3?"current_power":"current_heart_rate"):reading;
                 var bounds=d[SnapshotDescriptor.ZONECHANNEL]>=0?boundsFor(d[SnapshotDescriptor.ZONECHANNEL]):(d[SnapshotDescriptor.EFFECT]==5?boundsFor(d[SnapshotDescriptor.ZONESOURCE]):null);
                 if(!d[SnapshotDescriptor.EFFECTREADY] || d[SnapshotDescriptor.EFFECTREADING]!=d[SnapshotDescriptor.EFFECTINPUT] || d[SnapshotDescriptor.EFFECTBOUNDS]!=bounds) {
@@ -228,8 +230,8 @@ class SnapshotEngine {
                 }
                 band=d[SnapshotDescriptor.EFFECTBAND];angle=settings.modes[i]==2?d[SnapshotDescriptor.EFFECTANGLE]:null;
             }
-            // Valid semantic effects win; every enabled known field has a gray default.
-            if(settings.effects[i] && d[SnapshotDescriptor.INDEX]!=null && band==null) {
+            // A valid display value can still use neutral coverage without a semantic color.
+            if(showEffect && d[SnapshotDescriptor.INDEX]!=null && band==null) {
                 band=FieldPresentation.effectiveNight(night,i<settings.enlarged,settings.inverseEnlargedTheme)?"dark_gray":"light_gray";
                 angle=null;
             }

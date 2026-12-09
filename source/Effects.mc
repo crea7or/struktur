@@ -12,8 +12,9 @@ module Effects {
     }
     function gradeBand(g) {
         if (!Numeric.finite(g)) { return null; }
-        if (g <= 0) { return "green"; } if (g <= 2) { return "blue"; }
-        if (g <= 5) { return "yellow"; } if (g <= 8) { return "orange"; }
+        if (g <= -3) { return "dark_green"; }
+        if (g <= 0) { return "green"; } if (g <= 3) { return "blue"; }
+        if (g <= 6) { return "yellow"; } if (g <= 9) { return "orange"; }
         if (g <= 15) { return "red"; } if (g <= 20) { return "dark_red"; }
         return "black";
     }
